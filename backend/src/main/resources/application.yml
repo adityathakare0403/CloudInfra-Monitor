@@ -1,0 +1,56 @@
+spring:
+  application:
+    name: cloudinfra-monitor
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/cloudinfra}
+    username: ${SPRING_DATASOURCE_USERNAME:cloudinfra}
+    password: ${SPRING_DATASOURCE_PASSWORD:cloudinfra}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc:
+          batch_size: 100
+        order_inserts: true
+        order_updates: true
+    open-in-view: false
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+  mvc:
+    problemdetails:
+      enabled: true
+  sql:
+    init:
+      mode: never
+
+server:
+  port: ${PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,env
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+jwt:
+  issuer: cloudinfra-monitor
+  secret: ${JWT_SECRET:cloudinfra-monitor-secret-key-32-bytes}
+  expiration-minutes: 60
+  refresh-expiration-minutes: 4320
+
+app:
+  ingestion:
+    sample-file: classpath:data/sample-logs.jsonl
+  security:
+    cors:
+      allowed-origins: ${APP_CORS_ALLOWED_ORIGINS:http://localhost:5173}
+  bootstrap:
+    create-sample-users: true
